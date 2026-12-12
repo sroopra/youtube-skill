@@ -11,7 +11,7 @@ VID = "jNQXAC9IVRw"
 def meta(duration=300.0, chapters=None, tracks=None, **kw) -> VideoMeta:
     d = dict(video_id=VID, title="Demo <b>video</b>", duration=duration, channel="chan", language="en",
              availability="public", live_status="not_live", description="desc", upload_date="20260101",
-             chapters=chapters or [], yt_dlp_version="2026.10.26",
+             chapters=chapters or [], yt_dlp_version="2026.12.6",
              tracks=tracks if tracks is not None else [TrackRef("ytdlp", "en", "en", "manual", formats=["json3"])])
     d.update(kw)
     return VideoMeta(**d)

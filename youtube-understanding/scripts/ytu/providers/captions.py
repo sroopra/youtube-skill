@@ -12,7 +12,7 @@ YtDlpCaptions (name "ytdlp"):
     rc != 0 -> errors.classify_ytdlp_error. Missing output file -> ProcessFailed.
     The json3 file is read with json.loads (data only; never executed).
 
-YtaCaptions (name "yta"): youtube-transcript-api 1.2.4
+YtaCaptions (name "yta"): youtube-transcript-api 1.2.6
     YouTubeTranscriptApi().list(video_id) -> pick an original track (never .translate());
     .fetch() snippets {text,start,duration} -> segments. Exceptions are mapped to typed errors
     (see _map_yta_error). The library is imported lazily.
@@ -51,7 +51,7 @@ from .ytdlp_meta import cookie_args, fetch_metadata
 log = logging.getLogger("ytu.captions")
 
 SCHEMA_V = 1
-YTA_VERSION = "1.2.4"
+YTA_VERSION = "1.2.6"
 NO_CAPTIONS_HINT = "No usable captions; try --strategy local (ASR) or another --transcript-providers order."
 _WS = re.compile(r"\s+")
 
@@ -269,7 +269,7 @@ class YtaCaptions:
     def available(self) -> Availability:
         if importlib.util.find_spec("youtube_transcript_api") is None:
             return Availability(False, "youtube-transcript-api not installed",
-                                "Run via `uv run scripts/yt.py ...` (pins youtube-transcript-api==1.2.4).")
+                                "Run via `uv run scripts/yt.py ...` (pins youtube-transcript-api==1.2.6).")
         return Availability(True)
 
     def _call(self, video_id: str, fn):
