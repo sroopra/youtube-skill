@@ -22,6 +22,10 @@ jobs:
     defaults:
       run:
         working-directory: youtube-understanding
+    env:
+      # safe-chain holds back PyPI releases younger than this. Set here so a .aikido file in a PR
+      # can't lower it (the environment outranks .aikido). Dependabot's 3-day cooldown stays above it.
+      SAFE_CHAIN_MINIMUM_PACKAGE_AGE_HOURS: "48"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,6 +34,38 @@ jobs:
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version-file: youtube-understanding/uv.lock
+      # Aikido safe-chain (https://github.com/AikidoSec/safe-chain) puts a shim in front of uv. Every
+      # later uv command downloads from PyPI through a local proxy that blocks known malware and
+      # releases younger than the minimum age, and fails the step if it blocked anything. It must
+      # come after setup-uv: the last PATH entry added wins, so this shim shadows setup-uv's uv.
+      # Dependabot does not update this pin: bump the version and the installer's sha256 together
+      # (the sha256 is the install-safe-chain.sh asset digest on the GitHub release).
+      - name: Install Aikido safe-chain
+        working-directory: .
+        run: |
+          curl -fsSL https://github.com/AikidoSec/safe-chain/releases/download/1.5.31/install-safe-chain.sh -o "$RUNNER_TEMP/install-safe-chain.sh"
+          echo "ab26b19f236e475fcde7d0c5ece39d981061c46babd02a31eb20ad016c86fb0b  $RUNNER_TEMP/install-safe-chain.sh" | shasum -a 256 -c -
+          sh "$RUNNER_TEMP/install-safe-chain.sh" --ci
+          rm "$RUNNER_TEMP/install-safe-chain.sh"
+      # The installer exits 0 even when it could not set up the shims, and the shim falls back to
+      # the real uv when safe-chain is missing, so check that uv really goes through safe-chain.
+      - name: Check that safe-chain wraps uv
+        run: |
+          test "$(command -v uv)" = "$HOME/.safe-chain/shims/uv"
+          test "$(command -v safe-chain)" = "$HOME/.safe-chain/bin/safe-chain"
+          safe-chain --version
+          uv safe-chain-verify
+      # End to end: safe-chain-pi-test is safe-chain's own test package, reported as malware.
+      # Check for the block message, not just a failure, so a plain download error can't pass.
+      - name: Check that safe-chain blocks malware
+        run: |
+          if out=$(uv run --no-project --no-cache --with safe-chain-pi-test python -c pass 2>&1); then
+            echo "$out"
+            echo "::error::safe-chain did not block its test package"
+            exit 1
+          fi
+          echo "$out"
+          echo "$out" | grep -qi "malicious"
       # Tests use fakes: no network, no paid calls. addopts in pyproject.toml adds -q.
       - run: uv run --locked --python ${{ matrix.python }} pytest
       # Users run yt.py through its PEP 723 block, not pyproject.toml. This step proves the
