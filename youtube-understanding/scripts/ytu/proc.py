@@ -28,7 +28,7 @@ from .errors import BadInput, MissingDependency, ProcessFailed, SubprocessTimeou
 
 log = logging.getLogger("ytu.proc")
 
-YTDLP_VERSION = "2026.10.26"
+YTDLP_VERSION = "2026.12.6"
 YTDLP_SPEC = f"yt-dlp[default,deno,curl-cffi]=={YTDLP_VERSION}"
 YTDLP_BASE_ARGS = ["--ignore-config", "--no-playlist", "--no-progress", "--color", "never"]
 

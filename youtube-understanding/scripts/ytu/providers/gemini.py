@@ -1,4 +1,4 @@
-"""Gemini multimodal provider via the Interactions API (google-genai 3.0.0; research 2.A, 4.4-4.6).
+"""Gemini multimodal provider via the Interactions API (google-genai 3.8.0; research 2.A, 4.4-4.6).
 
 ``google.genai`` is imported lazily inside methods (transcript-only runs never import it).
 Key: ``config.require_gemini_key()`` -> ``genai.Client(api_key=...)``; never logged, cached,
@@ -56,7 +56,7 @@ from ..util.sanitize import detect_injection
 
 log = logging.getLogger("ytu.gemini")
 
-SDK_VERSION = "3.0.0"
+SDK_VERSION = "3.8.0"
 # The only host that ever receives the key (see _get_client).
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/"
 GEMINI_API_VERSION = "v1beta"
