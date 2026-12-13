@@ -1,0 +1,30 @@
+name: safe-chain update check
+
+# Dependabot can't update the Aikido safe-chain pin in ci.yml (a release URL plus the installer's
+# sha256). This opens an issue, not a PR, when a newer release has been out for 3 days; the pin is
+# then bumped by hand. See .github/scripts/check_safe_chain.py.
+
+on:
+  schedule:
+    # Mondays, like Dependabot (.github/dependabot.yml).
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Standard library only: nothing from the safe-chain release is downloaded or run.
+      - run: python3 .github/scripts/check_safe_chain.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

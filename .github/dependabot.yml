@@ -6,7 +6,7 @@
 # Dependabot does not edit the PEP 723 block in scripts/yt.py (dependabot/dependabot-core#11946);
 # .github/workflows/dependabot-sync.yml copies pyproject.toml's dependencies into it on Dependabot PRs.
 # Not covered: the Aikido safe-chain installer pinned in .github/workflows/ci.yml (no Dependabot ecosystem
-# for it); bump its version and sha256 by hand.
+# for it); .github/workflows/safe-chain-update.yml opens an issue for each new release, then bump by hand.
 version: 2
 updates:
   - package-ecosystem: "uv"
