@@ -253,7 +253,7 @@ uv run --locked --only-group ci agentskills validate "$PWD"
 
 Tests use no network and no paid calls. CI runs both commands, plus `uv run --script scripts/yt.py --help` to check the dependency block in `yt.py`, on Ubuntu and macOS, with Python 3.11 and 3.13, for every push to `main` and every pull request (`.github/workflows/ci.yml`).
 
-In CI, every `uv` command runs through [Aikido safe-chain](https://github.com/AikidoSec/safe-chain), which blocks known malware and PyPI releases less than 48 hours old, so a bad dependency update fails CI before it can be merged. The safe-chain version is pinned in `ci.yml` and Dependabot does not update it.
+In CI, every `uv` command runs through [Aikido safe-chain](https://github.com/AikidoSec/safe-chain), which blocks known malware and PyPI releases less than 48 hours old, so a bad dependency update fails CI before it can be merged. The safe-chain version is pinned in `ci.yml` and Dependabot does not update it; instead, `.github/workflows/safe-chain-update.yml` checks every Monday and opens an issue, with the new installer sha256, once a newer release has been out for 3 days.
 
 Dependabot (`.github/dependabot.yml`) opens weekly PRs for every pinned version: the Python dependencies in `pyproject.toml`/`uv.lock` (including uv and skills-ref for CI), the local ASR engines in `scripts/ytu/asr_requirements/`, and the GitHub Actions. Dependabot can't edit the dependency block in `yt.py`, so `.github/workflows/dependabot-sync.yml` copies the new versions into it; after changing `pyproject.toml` by hand, run `python3 .github/scripts/sync_pep723.py`.
 
