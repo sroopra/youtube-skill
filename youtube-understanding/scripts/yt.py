@@ -4,7 +4,7 @@
 # dependencies = [
 #     "yt-dlp[default,deno,curl-cffi]==2026.12.6",
 #     "youtube-transcript-api==1.2.6",
-#     "google-genai==3.8.0",
+#     "google-genai==3.9.0",
 # ]
 # ///
 """youtube-understanding entrypoint.
