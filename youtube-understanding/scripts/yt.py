@@ -2,9 +2,9 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#     "yt-dlp[default,deno,curl-cffi]==2026.12.6",
+#     "yt-dlp[default,deno,curl-cffi]==2026.12.12",
 #     "youtube-transcript-api==1.2.6",
-#     "google-genai==3.8.0",
+#     "google-genai==3.11.1",
 # ]
 # ///
 """youtube-understanding entrypoint.
